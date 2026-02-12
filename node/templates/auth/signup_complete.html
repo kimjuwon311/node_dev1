@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-4" style="max-width:560px;">
+  <h2 class="mb-2">환영합니다!</h2>
+  <p class="text-muted mb-4">기본 회원 정보를 등록해주세요.</p>
+
+  <form method="post">
+    {{ form.csrf_token }}
+
+    <div class="mb-3">
+      <label class="form-label">프로필 이름</label>
+      {{ form.username(class="form-control", placeholder="프로필 이름을 입력하세요") }}
+      {% for e in form.username.errors %}
+        <div class="text-danger small mt-1">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">이메일</label>
+      <input class="form-control" value="{{ email }}" disabled>
+      <div class="form-text">이메일은 가입 링크로 확인되었기 때문에 변경할 수 없어요.</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">사용자 ID (핸들)</label>
+      <div class="input-group">
+        <span class="input-group-text">@</span>
+        {{ form.handle(class="form-control", placeholder="예: kimjw6105") }}
+      </div>
+      <div class="form-text">영문 소문자/숫자/_/- 만 가능 (3~20자)</div>
+      {% for e in form.handle.errors %}
+        <div class="text-danger small mt-1">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <button class="btn btn-success w-100" type="submit">가입</button>
+  </form>
+</div>
+{% endblock %}

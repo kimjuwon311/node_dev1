@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block main_inner_class %}main-inner-editor{% endblock %}
+
+{% block content %}
+<div class="post-editor post-editor-full" data-is-edit="{{ '1' if is_edit else '0' }}" data-post-id="{{ post.id if post else '' }}">
+
+  <!-- Top actions (Brunch/Velog-ish) -->
+  <div class="post-editor-topbar d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-2">
+      <a class="btn btn-link text-decoration-none" href="{{ request.referrer or url_for('main.index') }}">&larr; 나가기</a>
+      <span class="text-muted small">{% if is_edit %}글 수정{% else %}글 작성{% endif %}</span>
+      <span id="autosave-status" class="text-muted small"></span>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <div class="btn-group" role="group" aria-label="editor mode">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="mode-rich">일반</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="mode-md">Markdown</button>
+      </div>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-preview">미리보기</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-draft">임시저장</button>
+      <button type="submit" form="post-form" class="btn btn-primary btn-sm">{% if is_edit %}수정 저장{% else %}출간하기{% endif %}</button>
+    </div>
+  </div>
+
+  <div class="post-editor-modehelp text-muted small" id="mode-help"></div>
+
+  <form id="post-form" method="post" enctype="multipart/form-data" class="post-editor-form">
+    {{ form.csrf_token }}
+    {% include "form_errors.html" %}
+
+    <div class="post-editor-grid">
+      <!-- Left: editor -->
+      <section class="post-editor-left">
+        <div class="mb-2">
+          {{ form.title(class="post-title", placeholder="제목을 입력하세요", autocomplete="off") }}
+        </div>
+
+        <div class="mb-3 position-relative">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="text-muted small">태그</span>
+            <span class="text-muted small">(Enter로 추가, # 지원)</span>
+          </div>
+
+          {{ form.tags(type="hidden", id="tags-hidden") }}
+          <div class="tags-chipbox" id="tags-chipbox">
+            <div class="tags-chips" id="tags-chips"></div>
+            <input type="text" class="tags-chipinput" id="tags-chip-input" placeholder="#물리 #에세이 #올림피아드" autocomplete="off" />
+          </div>
+
+          <div id="tag-suggest" class="list-group shadow-sm" style="display:none; position:absolute; z-index:1000; left:0; right:0; top:100%;"></div>
+        </div>
+
+        <div class="post-toolbar mb-2" role="toolbar" aria-label="formatting">
+          <button type="button" class="btn btn-light btn-sm" data-md="# " title="제목1">H1</button>
+          <button type="button" class="btn btn-light btn-sm" data-md="## " title="제목2">H2</button>
+          <button type="button" class="btn btn-light btn-sm" data-wrap="**" title="굵게"><b>B</b></button>
+          <button type="button" class="btn btn-light btn-sm" data-wrap="*" title="기울임"><i>I</i></button>
+          <button type="button" class="btn btn-light btn-sm" data-md="> " title="인용">❝</button>
+          <button type="button" class="btn btn-light btn-sm" data-wrap="`" title="인라인 코드">&lt;/&gt;</button>
+          <button type="button" class="btn btn-light btn-sm" data-block="```\n" data-block-end="\n```" title="코드 블록">```</button>
+          <button type="button" class="btn btn-light btn-sm" data-link="1" title="링크">🔗</button>
+          <button type="button" class="btn btn-light btn-sm" data-image="1" title="이미지">🖼️</button>
+        </div>
+
+        <div class="mb-3">
+          {{ form.content(class="post-content", rows="18", id="content-input", spellcheck="false") }}
+          <div class="text-muted small mt-1">Tip: <kbd>Ctrl</kbd>+<kbd>S</kbd> 로 임시저장</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label text-muted small">썸네일(선택)</label>
+          {{ form.thumbnail(class="form-control") }}
+        </div>
+      </section>
+
+      <!-- Right: preview -->
+      <aside class="post-editor-right" id="preview-pane" aria-label="preview">
+        <div class="post-preview-title" id="preview-title"></div>
+        <div class="post-preview-tags" id="preview-tags"></div>
+        <div class="post-preview" id="md-preview"></div>
+      </aside>
+    </div>
+  </form>
+</div>
+
+<!-- Link modal -->
+<div class="modal" tabindex="-1" id="linkModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">링크 삽입</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <label class="form-label">URL</label>
+          <input type="url" class="form-control" id="link-url" placeholder="https://...">
+        </div>
+        <div>
+          <label class="form-label">표시 텍스트(선택)</label>
+          <input type="text" class="form-control" id="link-text" placeholder="링크 텍스트">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-primary" id="link-insert">삽입</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Image modal -->
+<div class="modal" tabindex="-1" id="imageModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">이미지 삽입</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <label class="form-label">파일 선택</label>
+          <input type="file" class="form-control" id="image-file" accept="image/*">
+          <div class="form-text">업로드하면 자동으로 글에 이미지가 삽입됩니다.</div>
+        </div>
+        <div>
+          <label class="form-label">대체 텍스트(선택)</label>
+          <input type="text" class="form-control" id="image-alt" placeholder="예: 실험 장치 사진">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">닫기</button>
+        <button type="button" class="btn btn-primary" id="image-upload">업로드 & 삽입</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block script %}
+  <script src="{{ url_for('static', filename='js/md_render.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/post_editor.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/tags_chips.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,31 @@
+<aside id="drawer" class="drawer">
+  <div class="drawer-inner">
+    <div class="drawer-profile">
+      {% if g.user %}
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="fw-bold">{{ g.user.username }}</div>
+            <div class="text-muted small">내 기록 관리</div>
+          </div>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('auth.logout') }}">로그아웃</a>
+        </div>
+      {% else %}
+        <div class="fw-bold">로그인이 필요해요</div>
+        <div class="text-muted small">기록을 남기고 공유해보세요</div>
+        <div class="mt-2 d-flex gap-2">
+          <button class="btn btn-sm btn-success" type="button" data-bs-toggle="modal" data-bs-target="#authModal">로그인</button>
+          <button class="btn btn-sm btn-outline-success" type="button" data-bs-toggle="modal" data-bs-target="#authModal" onclick="document.getElementById('toSignupLink') && document.getElementById('toSignupLink').click();">회원가입</button>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="drawer-menu">
+      <div class="menu-title">기능</div>
+      <a class="menu-link" href="{{ url_for('post._list') }}">전체 글</a>
+      {% if g.user %}
+        <a class="menu-link" href="{{ url_for('post.create') }}">글 작성</a>
+        <a class="menu-link" href="{{ url_for('post.mine') }}">내 글</a>
+      {% endif %}
+    </div>
+  </div>
+</aside>

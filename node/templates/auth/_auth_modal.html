@@ -1,0 +1,213 @@
+{# velog 스타일: 로그인/회원가입을 모달로 + 이메일 매직링크 #}
+<div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:760px;">
+    <div class="modal-content" style="border-radius:16px; overflow:hidden;">
+      <div class="row g-0">
+        <div class="col-md-5 d-none d-md-block" style="background:#f3f5f7;">
+          <div class="h-100 d-flex flex-column justify-content-center p-4">
+            <div class="fw-bold" style="font-size:28px;">Welcome!</div>
+            <div class="text-muted mt-2">Node에 오신 것을 환영합니다! 이메일로 간편하게 로그인/회원가입을 진행해요.</div>
+          </div>
+        </div>
+
+        <div class="col-md-7">
+          <div class="p-4">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-bold" style="font-size:26px;">로그인</div>
+                <div id="authSubtitle" class="text-muted">이메일로 로그인</div>
+              </div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+
+            <!-- 탭 (로그인/회원가입) -->
+            <div class="mt-4 d-flex gap-2" role="tablist" aria-label="인증 모드">
+              <button id="authTabLogin" type="button" class="btn btn-success flex-fill" aria-pressed="true">로그인</button>
+              <button id="authTabSignup" type="button" class="btn btn-outline-success flex-fill" aria-pressed="false">회원가입</button>
+            </div>
+
+            <!-- 입력 영역 -->
+            <div class="mt-3">
+              <label for="authEmail" class="form-label small text-muted mb-1">이메일</label>
+              <input id="authEmail" type="email" class="form-control" placeholder="example@email.com" autocomplete="email" />
+              <div id="authError" class="text-danger small mt-2 d-none"></div>
+            </div>
+
+            <!-- 액션 버튼 -->
+            <button id="authSubmit" class="btn btn-success w-100 mt-3" type="button">로그인 링크 보내기</button>
+
+            <!-- 결과 영역 -->
+            <div id="authResult" class="alert alert-success mt-3 d-none" role="alert"></div>
+
+            <!-- 개발용 링크 출력 -->
+            <div id="authDevLinkWrap" class="mt-2 d-none">
+              <div class="small text-muted">개발용 링크:</div>
+              <a id="authDevLink" class="small" href="#" target="_blank" rel="noopener">열기</a>
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="text-muted fw-semibold">소셜 계정</div>
+            <div class="d-flex gap-3 mt-2">
+              <button class="btn btn-outline-dark" type="button" disabled title="준비중">GitHub</button>
+              <button class="btn btn-outline-secondary" type="button" disabled title="준비중">Google</button>
+              <button class="btn btn-outline-primary" type="button" disabled title="준비중">Facebook</button>
+            </div>
+
+            <div class="text-end mt-4">
+              <a href="#" id="authSwap" class="text-success text-decoration-none">아직 회원이 아니신가요? 회원가입</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== CSRF 토큰 가져오기 =====
+function getCSRF() {
+  const el = document.querySelector('meta[name="csrf-token"]');
+  return el ? el.getAttribute('content') : '';
+}
+
+async function postJSON(url, payload) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCSRF()
+    },
+    credentials: 'same-origin',
+    body: JSON.stringify(payload)
+  });
+
+  // try to parse json even on error
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+
+  if (!res.ok) {
+    const msg = (data && data.message) ? data.message : ('요청 실패 (' + res.status + ')');
+    throw new Error(msg);
+  }
+  return data;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const tabLogin = document.getElementById('authTabLogin');
+  const tabSignup = document.getElementById('authTabSignup');
+  const swap = document.getElementById('authSwap');
+  const emailEl = document.getElementById('authEmail');
+  const submitBtn = document.getElementById('authSubmit');
+  const errEl = document.getElementById('authError');
+  const resultEl = document.getElementById('authResult');
+  const devWrap = document.getElementById('authDevLinkWrap');
+  const devLink = document.getElementById('authDevLink');
+
+  if (!tabLogin || !tabSignup || !swap || !emailEl || !submitBtn) return;
+
+  let mode = 'login'; // 'login' | 'signup'
+
+  function setMode(nextMode) {
+    mode = nextMode;
+
+    // tabs
+    if (mode === 'login') {
+      tabLogin.className = 'btn btn-success flex-fill';
+      tabSignup.className = 'btn btn-outline-success flex-fill';
+      tabLogin.setAttribute('aria-pressed', 'true');
+      tabSignup.setAttribute('aria-pressed', 'false');
+      submitBtn.textContent = '로그인 링크 보내기';
+      swap.textContent = '아직 회원이 아니신가요? 회원가입';
+    } else {
+      tabLogin.className = 'btn btn-outline-success flex-fill';
+      tabSignup.className = 'btn btn-success flex-fill';
+      tabLogin.setAttribute('aria-pressed', 'false');
+      tabSignup.setAttribute('aria-pressed', 'true');
+      submitBtn.textContent = '회원가입 링크 보내기';
+      swap.textContent = '계정이 이미 있으신가요? 로그인';
+    }
+
+    // reset messages
+    errEl.classList.add('d-none');
+    resultEl.classList.add('d-none');
+    resultEl.textContent = '';
+    devWrap.classList.add('d-none');
+    devLink.setAttribute('href', '#');
+  }
+
+  tabLogin.addEventListener('click', () => setMode('login'));
+  tabSignup.addEventListener('click', () => setMode('signup'));
+  swap.addEventListener('click', (e) => {
+    e.preventDefault();
+    setMode(mode === 'login' ? 'signup' : 'login');
+  });
+
+  async function submit() {
+    const email = (emailEl.value || '').trim();
+
+    errEl.classList.add('d-none');
+    resultEl.classList.add('d-none');
+    devWrap.classList.add('d-none');
+
+    if (!email) {
+      errEl.textContent = '이메일을 입력해주세요.';
+      errEl.classList.remove('d-none');
+      emailEl.focus();
+      return;
+    }
+
+    submitBtn.disabled = true;
+
+    try {
+      const url = (mode === 'login') ? '/auth/api/email/login' : '/auth/api/email/signup';
+      const data = await postJSON(url, {
+        email,
+        next: window.location.pathname + window.location.search
+      });
+
+      resultEl.textContent = data.message || '요청을 처리했어요.';
+      resultEl.classList.remove('d-none');
+
+      // dev link (SMTP 미설정)
+      if (data.dev_link) {
+        devLink.setAttribute('href', data.dev_link);
+        devWrap.classList.remove('d-none');
+      }
+
+      // signup endpoint can respond with mode=login when already exists
+      if (data.mode && data.mode !== mode) {
+        setMode(data.mode);
+        resultEl.textContent = data.message || resultEl.textContent;
+        resultEl.classList.remove('d-none');
+      }
+
+    } catch (e) {
+      errEl.textContent = e.message || '요청 실패 😢';
+      errEl.classList.remove('d-none');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
+  submitBtn.addEventListener('click', submit);
+  emailEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submit();
+    }
+  });
+
+  // reset to login each time modal opens
+  const modalEl = document.getElementById('authModal');
+  if (modalEl) {
+    modalEl.addEventListener('shown.bs.modal', () => {
+      setMode('login');
+      setTimeout(() => emailEl.focus(), 50);
+    });
+  }
+
+  setMode('login');
+});
+</script>

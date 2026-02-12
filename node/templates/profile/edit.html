@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-4" style="max-width:720px;">
+  <h3 class="mb-4">프로필 편집</h3>
+
+  <form method="POST" enctype="multipart/form-data">
+    {{ form.csrf_token }}
+
+    <div class="mb-3">
+      <label class="form-label">핸들 (@로 표시되는 주소)</label>
+      <div class="input-group">
+        <span class="input-group-text">@</span>
+        {{ form.handle(class="form-control") }}
+      </div>
+      {% if form.handle.errors %}
+        <div class="text-danger small mt-1">{{ form.handle.errors[0] }}</div>
+      {% endif %}
+      <div class="text-muted small mt-1">영문 소문자/숫자/_/- 만 사용 가능 (3~20자)</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">프로필 이름</label>
+      {{ form.username(class="form-control") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">소개 (최대 160자)</label>
+      {{ form.bio(class="form-control", rows="4") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">프로필 이미지</label>
+      {{ form.avatar(class="form-control") }}
+      {% if g.user.avatar_path %}
+        <div class="mt-2">
+          <img src="{{ g.user.avatar_path }}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;">
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary">저장</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('profile.profile_home', handle=g.user.handle) }}">취소</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

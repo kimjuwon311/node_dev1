@@ -1,0 +1,31 @@
+{# templates/layout/sidebar.html #}
+<aside id="sidebar" class="sb sb-open">
+  <div class="sb-top">
+    <a class="sb-brand" href="{{ url_for('main.index') }}">node</a>
+    <button id="sbToggle" class="sb-toggle" type="button" aria-label="toggle sidebar">
+      ☰
+    </button>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-group">
+      <div class="sb-group-title">기록</div>
+      <a class="sb-link" href="{{ url_for('post._list') }}">전체 글</a>
+      {% if g.user %}
+        <a class="sb-link" href="{{ url_for('post.mine') }}">내 글</a>
+        <a class="sb-link" href="{{ url_for('post.create') }}">새 글</a>
+      {% endif %}
+    </div>
+
+    <div class="sb-group">
+      <div class="sb-group-title">계정</div>
+      {% if g.user %}
+        <div class="sb-me">👤 {{ g.user.username }}</div>
+        <a class="sb-link" href="{{ url_for('auth.logout') }}">로그아웃</a>
+      {% else %}
+        <a class="sb-link" href="{{ url_for('auth.login_page') }}">로그인</a>
+        <a class="sb-link" href="{{ url_for('auth.login_page') }}">회원가입</a>
+      {% endif %}
+    </div>
+  </nav>
+</aside>

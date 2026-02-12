@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-3">
+
+
+    <div class="row my-3">
+    <div class="col-6">
+        {% if g.user %}
+          <a href="{{ url_for('post.create') }}" class="btn btn-primary">글 작성</a>
+        {% else %}
+          <a href="{{ url_for('auth.login_page', next=url_for('post.create')) }}" class="btn btn-primary">글 작성</a>
+        {% endif %}
+    </div>
+    </div>
+
+
+
+  <!-- 추천 키워드 -->
+  <div class="mb-3">
+    {% for t in tags %}
+      <a class="badge bg-light text-dark border me-1 mb-1"
+        href="{{ url_for('keyword.detail', key=t.slug) }}">#{{ t.name }}</a>
+    {% endfor %}
+  </div>
+
+
+  {% for post, comment_count, like_count in post_list.items %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <h5 class="card-title mb-1">
+            <a href="{{ url_for('public.detail_slug', handle=post.user.handle, slug=post.slug, post_id=post.id) }}">{{ post.title }}</a>
+          </h5>
+          <div class="text-muted small">
+            <a href="{{ url_for('profile.profile_home', handle=post.user.handle) }}">{{ post.user.username }}</a>
+            · {{ post.create_date.strftime('%Y-%m-%d %H:%M') }}
+          </div>
+        </div>
+        <p class="card-text text-muted mb-2">
+          {{ post.content[:140] }}{% if post.content|length > 140 %}...{% endif %}
+        </p>
+        {% if post.thumbnail_path %}
+          <img src="{{ post.thumbnail_path }}" style="max-width:240px;border-radius:8px;">
+        {% endif %}
+        <div class="text-muted small mt-2">
+          공감 {{ like_count }} · 댓글 {{ comment_count }}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+
+  <ul class="pagination justify-content-center">
+    {% if post_list.has_prev %}
+      <li class="page-item"><a class="page-link" href="?page={{ post_list.prev_num }}&kw={{ kw }}">이전</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">이전</span></li>
+    {% endif %}
+
+    <li class="page-item disabled"><span class="page-link">{{ post_list.page }} / {{ post_list.pages }}</span></li>
+
+    {% if post_list.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ post_list.next_num }}&kw={{ kw }}">다음</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">다음</span></li>
+    {% endif %}
+  </ul>
+</div>
+
+<form id="searchForm" method="get" action="{{ url_for('main.index') }}">
+  <input type="hidden" id="kw" name="kw" value="{{ kw or '' }}">
+  <input type="hidden" id="page" name="page" value="{{ page }}">
+</form>
+
+<script>
+document.getElementById("btn_search").addEventListener("click", () => {
+  document.getElementById("kw").value = document.getElementById("search_kw").value;
+  document.getElementById("page").value = 1;
+  document.getElementById("searchForm").submit();
+});
+
+// 벨로그식 검색 미리보기: 입력 중 "N개의 포스트" 안내
+const input = document.getElementById('search_kw');
+const preview = document.getElementById('search_preview');
+let t = null;
+
+async function fetchCount(q) {
+  const r = await fetch(`/api/search/count?q=${encodeURIComponent(q)}`);
+  if (!r.ok) return null;
+  return await r.json();
+}
+
+function renderPreview(q, count) {
+  if (!q || !q.trim()) {
+    preview.textContent = '';
+    return;
+  }
+  if (count === 0) {
+    preview.textContent = '검색 결과가 없습니다.';
+  } else {
+    preview.textContent = `${count}개의 포스트를 찾았습니다`;
+  }
+}
+
+input.addEventListener('input', () => {
+  const q = input.value;
+  clearTimeout(t);
+  if (!q.trim()) {
+    preview.textContent = '';
+    return;
+  }
+  t = setTimeout(async () => {
+    const data = await fetchCount(q);
+    if (!data) return;
+    renderPreview(q, data.count);
+  }, 220);
+});
+</script>
+{% endblock %}

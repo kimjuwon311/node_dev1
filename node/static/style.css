@@ -1,0 +1,374 @@
+/* 상단바 고정 */
+.topbar{
+  position: fixed;
+  top:0; left:0; right:0;
+  height:56px;
+  background:#fff;
+  z-index:1000;
+}
+
+/* 메인: 상단바 높이만큼 내려줌 */
+.main{
+  padding-top:56px;
+  background:#fafafa;
+  min-height:100vh;
+}
+.main-inner{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px 16px 48px;
+}
+
+/* full-screen editor layout (Brunch/Velog-ish) */
+.main-inner.main-inner-editor{
+  max-width: none;
+  padding: 0;
+}
+
+.post-editor-full{
+  min-height: calc(100vh - 56px);
+  background: #fff;
+}
+
+.post-editor-topbar{
+  position: sticky;
+  top: 56px; /* below fixed topbar */
+  z-index: 900;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  padding: 10px 16px;
+}
+
+.post-editor-modehelp{
+  padding: 6px 16px 0;
+}
+
+.post-editor-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-top: 1px solid #f1f1f1;
+}
+
+.post-editor-left{
+  padding: 16px;
+  border-right: 1px solid #f1f1f1;
+}
+
+.post-editor-right{
+  padding: 16px;
+  display: none;
+}
+
+.post-editor.preview-open .post-editor-right{
+  display: block;
+}
+
+@media (max-width: 991px){
+  .post-editor-grid{
+    grid-template-columns: 1fr;
+  }
+  .post-editor-left{
+    border-right: none;
+  }
+  .post-editor.preview-open .post-editor-left{ display:none; }
+}
+
+.post-title{
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 2rem;
+  font-weight: 700;
+  padding: 8px 0;
+}
+
+.post-content{
+  width: 100%;
+  min-height: 55vh;
+  border: none;
+  outline: none;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.post-content.md-mode{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.98rem;
+}
+
+.post-toolbar{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* tags chips */
+.tags-chipbox{
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #fff;
+}
+.tags-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.tag-chip{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #e6e6e6;
+  background: #f8f9fa;
+  font-size: 0.9rem;
+}
+.tag-chip button{
+  border: none;
+  background: transparent;
+  padding: 0;
+  line-height: 1;
+  color: #666;
+}
+.tags-chipinput{
+  border: none;
+  outline: none;
+  flex: 1;
+  min-width: 160px;
+}
+
+/* markdown preview / read styles */
+.post-preview{
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+.post-preview h1,.post-preview h2,.post-preview h3,.post-preview h4{ margin: 1.2rem 0 .6rem; }
+.post-preview blockquote{
+  border-left: 4px solid #ddd;
+  padding-left: 12px;
+  color: #555;
+}
+.post-preview .md-img{ max-width:100%; border-radius: 12px; }
+.post-preview pre{
+  background: #f6f8fa;
+  color: #24292e;
+  padding: 12px 14px;
+  border-radius: 12px;
+  overflow: auto;
+}
+.post-preview pre code{ color: inherit; }
+.post-preview code{
+  background: #f6f8fa;
+  color: #24292e;
+  padding: .1rem .35rem;
+  border-radius: .35rem;
+}
+
+/* markdown preview typography */
+.post-preview h1{ font-size: 2rem; margin: 1rem 0 .5rem; }
+.post-preview h2{ font-size: 1.6rem; margin: 1rem 0 .5rem; }
+.post-preview h3{ font-size: 1.3rem; margin: .9rem 0 .4rem; }
+.post-preview p{ margin: 0 0 1rem; }
+.post-preview blockquote{
+  border-left: 4px solid #ddd;
+  padding-left: 12px;
+  color: #555;
+}
+.post-preview .md-img{ max-width: 100%; border-radius: 12px; }
+.post-preview pre{
+  background: #f6f8fa;
+  color: #24292e;
+  padding: 12px;
+  border-radius: 12px;
+  overflow: auto;
+}
+.post-preview pre code{ background: transparent; color: inherit; }
+
+/* 오버레이 */
+.overlay{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+  z-index: 1100;
+}
+.overlay.show{
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 드로어(사이드바) */
+.drawer{
+  position: fixed;
+  top:0; left:0;
+  width: 280px;
+  height: 100vh;
+  background: #fff;
+  transform: translateX(-100%);
+  transition: transform .18s ease;
+  z-index: 1200; /* overlay보다 위 */
+  border-right: 1px solid #eee;
+}
+.drawer.show{
+  transform: translateX(0);
+}
+.drawer-inner{
+  padding: 16px;
+  padding-top: 72px; /* 상단바 아래로 시작(브런치처럼) */
+}
+
+.drawer-profile{
+  padding: 12px;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.drawer-menu{ margin-top: 14px; }
+.menu-title{
+  font-size: 12px;
+  color:#777;
+  margin: 10px 4px;
+}
+.menu-link{
+  display:block;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-decoration:none;
+  color:#222;
+}
+.menu-link:hover{ background:#f3f3f3; }
+
+
+/* ========== Post Editor (Brunch/Velog-ish) ========== */
+.post-editor{
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.post-editor-grid{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.post-title{
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 34px;
+  font-weight: 800;
+  padding: 4px 0;
+}
+
+.post-tags{
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #f6f6f6;
+}
+
+.post-toolbar{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+.post-content{
+  width: 100%;
+  min-height: 360px;
+  border-radius: 12px;
+  border: 1px solid #e9e9e9;
+  padding: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.post-content.md-mode{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.post-editor-right{
+  display: none; /* hidden by default (toggle preview) */
+  border-left: 1px solid #f0f0f0;
+  padding-left: 12px;
+}
+
+.post-editor-right.show-preview{
+  display: block;
+}
+
+/* Mobile: preview takes full width */
+@media (max-width: 991px){
+  .post-editor.preview-open .post-editor-left{ display: none; }
+  .post-editor.preview-open .post-editor-right{ display: block; }
+}
+
+.post-preview-title{
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.post-preview-tags{
+  color: #777;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.post-preview{
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.post-preview h1{ font-size: 28px; font-weight: 800; margin: 16px 0 10px; }
+.post-preview h2{ font-size: 22px; font-weight: 800; margin: 16px 0 10px; }
+.post-preview h3{ font-size: 18px; font-weight: 800; margin: 14px 0 8px; }
+.post-preview h4{ font-size: 16px; font-weight: 800; margin: 12px 0 6px; }
+.post-preview p{ margin: 8px 0; }
+.post-preview blockquote{
+  border-left: 3px solid #ddd;
+  padding-left: 10px;
+  color: #555;
+  margin: 10px 0;
+}
+.post-preview pre{
+  background: #f6f8fa;
+  color: #24292e;
+  padding: 12px;
+  border-radius: 12px;
+  overflow-x: auto;
+  border: 1px solid #e6e6e6;
+}
+.post-preview code{
+  background: #f3f4f6;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+.post-preview pre code{ background: transparent; padding: 0; color: inherit; }
+.post-preview .md-img{ max-width: 100%; border-radius: 12px; margin: 10px 0; }
+
+/* Desktop: allow split when preview is open */
+@media (min-width: 992px){
+  .post-editor{ padding: 18px; }
+  .post-editor-grid{ gap: 18px; }
+  .post-editor.preview-open .post-editor-grid{
+    grid-template-columns: 1fr 1fr;
+  }
+  .post-editor.preview-open .post-editor-left{ display: block; }
+  .post-editor.preview-open .post-editor-right{ display: block; }
+}
+

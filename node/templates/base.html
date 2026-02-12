@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+    <head>
+        <!-- Required meta tags -->
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <!-- Bootstrap CSS -->
+        <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+        <!-- pybo CSS -->
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <title>Node</title>
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+    {% include "navbar.html" %}
+
+    <!-- 오버레이(바깥 클릭시 닫힘) -->
+    <div id="overlay" class="overlay"></div>
+
+    <!-- 사이드바 드로어 -->
+    {% include "layout/sidebar_drawer.html" %}
+    {% if not g.user %}
+      {% include 'auth/_auth_modal.html' %}
+    {% endif %}
+
+
+    <main class="main {% block main_class %}{% endblock %}">
+        <div class="main-inner {% block main_inner_class %}{% endblock %}">
+        {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    {% block script %}{% endblock %}
+
+    <script src="{{ url_for('static', filename='bootstrap.min.js') }}"></script>
+
+    <script>
+        document.addEventListener("click", function(e){
+        const btn = e.target.closest("#navToggle");   // navbar의 햄버거 버튼
+        const overlay = document.getElementById("overlay");
+        const drawer = document.getElementById("drawer");
+
+        // 열기
+        if (btn) {
+            overlay.classList.add("show");
+            drawer.classList.add("show");
+            return;
+        }
+
+        // 바깥 클릭하면 닫기 (overlay 클릭)
+        if (e.target.id === "overlay") {
+            overlay.classList.remove("show");
+            drawer.classList.remove("show");
+            return;
+        }
+        });
+    </script>
+</body>
+
+</html>

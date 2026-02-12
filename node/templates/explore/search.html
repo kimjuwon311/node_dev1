@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-4" style="max-width: 920px;">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <input type="text" id="q" class="form-control form-control-lg" placeholder="검색어를 입력해 주세요." autocomplete="off">
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="text-muted small" id="meta"></div>
+  </div>
+
+  <div id="results"></div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+(function () {
+  const input = document.getElementById('q');
+  const clearBtn = document.getElementById('clearBtn');
+  const results = document.getElementById('results');
+  const meta = document.getElementById('meta');
+
+  let t = null;
+  let lastQ = '';
+
+  function setMeta(text) { meta.textContent = text || ''; }
+
+  async function fetchHTML(q) {
+    const r = await fetch(`/api/search/posts?q=${encodeURIComponent(q)}`);
+    if (!r.ok) return { html: '', count: 0 };
+    return await r.json();
+  }
+
+  async function run(q) {
+    const qq = (q || '').trim();
+    lastQ = qq;
+
+    if (!qq) {
+      results.innerHTML = '';
+      setMeta('');
+      return;
+    }
+
+    setMeta('검색 중...');
+    const data = await fetchHTML(qq);
+
+    // 사용자가 더 빨리 입력해서 쿼리가 바뀐 경우 무시
+    if (lastQ !== qq) return;
+
+    results.innerHTML = data.html || '';
+    if (data.count === 0) setMeta('검색 결과가 없습니다.');
+    else setMeta(`${data.count}개의 포스트를 찾았습니다`);
+  }
+
+  input.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => run(input.value), 180);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    results.innerHTML = '';
+    setMeta('');
+    input.focus();
+  });
+
+  // URL 쿼리로 들어온 경우 지원: /search?q=...
+  const params = new URLSearchParams(window.location.search);
+  const q0 = params.get('q');
+  if (q0) {
+    input.value = q0;
+    run(q0);
+  } else {
+    input.focus();
+  }
+})();
+</script>
+{% endblock %}

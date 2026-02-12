@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .profile-hero {
+    background: #fafafa;
+    border-bottom: 1px solid #eee;
+    padding: 56px 0 28px;
+  }
+  .profile-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .profile-title {
+    font-size: 36px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: -0.5px;
+  }
+  .profile-handle {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .profile-bio {
+    color: #666;
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 620px;
+    margin: 0;
+  }
+  .profile-stats {
+    display: flex;
+    gap: 28px;
+    margin-top: 18px;
+    color: #666;
+    font-size: 14px;
+  }
+  .profile-stats b {
+    color: #111;
+    font-size: 18px;
+    margin-left: 6px;
+  }
+  .profile-avatar {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: #eaeaea;
+    object-fit: cover;
+    flex: 0 0 auto;
+  }
+  .profile-tabs {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 18px 20px 0;
+    display: flex;
+    gap: 28px;
+    border-bottom: 1px solid #eee;
+  }
+  .profile-tab {
+    padding: 12px 2px;
+    text-decoration: none;
+    color: #666;
+    font-weight: 600;
+  }
+  .profile-tab.active {
+    color: #111;
+    border-bottom: 2px solid #111;
+  }
+  .profile-content {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 22px 20px 40px;
+  }
+  .post-item {
+    padding: 18px 0;
+    border-bottom: 1px solid #eee;
+  }
+  .post-item a {
+    text-decoration: none;
+  }
+  .post-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: #111;
+  }
+  .post-meta {
+    color: #777;
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+</style>
+
+<div class="profile-hero">
+  <div class="profile-wrap">
+    <div>
+      <h1 class="profile-title">{{ profile_user.username }}</h1>
+      <div class="profile-handle">@{{ profile_user.handle }}</div>
+
+      <p class="profile-bio">
+        {{ profile_user.bio or "소개글을 아직 작성하지 않았습니다." }}
+      </p>
+
+      <div class="profile-stats">
+        <div>글<b>{{ post_count }}</b></div>
+        <div>받은 공감<b>{{ total_likes }}</b></div>
+        {# 팔로워/팔로잉은 다음 단계에서 #}
+      </div>
+        {% if g.user and g.user.id == profile_user.id %}
+        <div style="margin-top:12px;">
+            <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-outline-secondary btn-sm">프로필 수정</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div>
+      {% if profile_user.avatar_path %}
+        <img class="profile-avatar" src="{{ profile_user.avatar_path }}" alt="avatar">
+      {% else %}
+        <div class="profile-avatar"></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="profile-tabs">
+  <a class="profile-tab active" href="{{ url_for('profile.profile_home', handle=profile_user.handle) }}">글</a>
+  <a class="profile-tab" href="javascript:void(0)" style="cursor:not-allowed;opacity:.5;">시리즈</a>
+  <a class="profile-tab" href="javascript:void(0)" style="cursor:not-allowed;opacity:.5;">소개</a>
+</div>
+
+<div class="profile-content">
+  {% if posts.total == 0 %}
+    <p class="text-muted">아직 작성한 글이 없습니다.</p>
+  {% endif %}
+
+  {% for post, comment_count, like_count in posts.items %}
+    <div class="post-item">
+      <a href="{{ url_for('public.detail_slug', handle=post.user.handle, slug=post.slug, post_id=post.id) }}">
+        <div class="post-title">{{ post.title }}</div>
+      </a>
+      <div class="post-meta">
+        <span>{{ post.create_date.strftime('%Y-%m-%d') }}</span>
+        <span>·</span>
+        <span>공감 {{ like_count }}</span>
+        <span>·</span>
+        <span>댓글 {{ comment_count }}</span>
+      </div>
+    </div>
+  {% endfor %}
+
+  <ul class="pagination justify-content-center mt-4">
+    {% if posts.has_prev %}
+      <li class="page-item"><a class="page-link" href="?page={{ posts.prev_num }}">이전</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">이전</span></li>
+    {% endif %}
+
+    <li class="page-item disabled"><span class="page-link">{{ posts.page }} / {{ posts.pages }}</span></li>
+
+    {% if posts.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ posts.next_num }}">다음</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">다음</span></li>
+    {% endif %}
+  </ul>
+</div>
+
+{% endblock %}
